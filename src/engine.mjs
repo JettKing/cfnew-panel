@@ -1919,10 +1919,10 @@ async function 处理订阅值(请求241, 用户240 = null) {
             <div class="cp-tabs-inner">
                 <a href="#secClients">${是否值236 ? 'لینک اشتراک' : '订阅链接'}</a>
                 <a href="#secStatus">${是否值236 ? 'وضعیت' : '运行状态'}</a>
-                <a href="#secDualCountry">${是否值236 ? 'دو کشور' : '双国家'}</a>
                 <a href="#configCard">${是否值236 ? 'پیکربندی' : '基础配置'}</a>
                 <a href="#secPreferred">${是否值236 ? 'IP ترجیحی' : '优选地址'}</a>
                 <a href="#secAdvanced">${是否值236 ? 'پیشرفته' : '高级控制'}</a>
+                <a href="#secDualCountry">${是否值236 ? 'تشخیص دو کشور' : '双国家识别'}</a>
             </div>
         </nav>
         <div class="cp-shell" id="top">
