@@ -294,30 +294,13 @@
     .cp-header-row, .cp-shell { @apply px-4; }
     .cp-header-row { @apply h-14; }
     .cp-host, .cp-slash { @apply hidden; }
-    .cp-header-row { @apply gap-2; }
-    .cp-header-meta { @apply gap-1; }
-    .cp-tabs-inner { @apply h-11 gap-0 px-2; }
-    .cp-tabs a { @apply px-2 text-[13px]; }
     .card, #configContent form > div, .cp-cpu-setting { @apply p-4; }
-    #configContent form > div.panel-box { @apply p-4; }
-    #configContent form > div.panel-box > div { @apply p-0; }
-    .panel-box div[style*="justify-content: space-between"] { @apply flex-wrap gap-2; }
-    .panel-box div[style*="display: flex"] { @apply max-w-full; }
-    .panel-box div[style*="display: flex"] input,
-    .panel-box div[style*="display: flex"] button { @apply min-w-0; }
-    #latencyResultsList { @apply max-w-full; }
-    #latencyResultsList + div { @apply flex-col; }
-    #latencyResultsList + div .btn { @apply w-full; }
     #configContent form > div > small:last-child, #freeCpuHint { @apply -mx-4 mt-4 -mb-4 px-4; }
     .header { @apply py-7; }
     .title { @apply text-[26px]; }
     .cp-action-bar { @apply bottom-3 w-[calc(100vw-1.5rem)] px-3; }
     .cp-action-bar::before { display: none; }
-    .cp-action-bar { @apply gap-1.5; }
-    .cp-action-btn, .cp-fab-save { @apply min-w-0 px-2; }
     .cp-fab-save { @apply flex-1 justify-center; }
-    .cp-action-btn .cp-btn-label { @apply hidden; }
-    .cp-action-btn { @apply size-8 justify-center; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
