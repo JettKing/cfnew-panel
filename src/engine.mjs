@@ -2534,14 +2534,16 @@ function 尝试打开应用(方案网址20197, 回退回调, 超时20196) {
     }
   };
   document.addEventListener('visibilitychange', 值值20193);
-  var 内嵌框架 = document.createElement('iframe');
-  内嵌框架.style.display = 'none';
-  内嵌框架.style.width = '1px';
-  内嵌框架.style.height = '1px';
-  内嵌框架.src = 方案网址20197;
-  document.body.appendChild(内嵌框架);
+  // 必须在用户点击事件中直接触发自定义协议；iOS Safari 会拦截隐藏 iframe 的调用。
+  var 应用链接 = document.createElement('a');
+  应用链接.href = 方案网址20197;
+  应用链接.target = '_blank';
+  应用链接.rel = 'noopener';
+  应用链接.style.display = 'none';
+  document.body.appendChild(应用链接);
+  应用链接.click();
   setTimeout(function () {
-    内嵌框架.parentNode && 内嵌框架.parentNode.removeChild(内嵌框架);
+    应用链接.parentNode && 应用链接.parentNode.removeChild(应用链接);
     window.removeEventListener('blur', 值值20195);
     document.removeEventListener('visibilitychange', 值值20193);
     if (!回调已执行) {
