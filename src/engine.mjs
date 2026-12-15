@@ -2554,6 +2554,26 @@ function 尝试打开应用(方案网址20197, 回退回调, 超时20196) {
     }
   }, 超时20196);
 }
+function 复制订阅地址(订阅网址, 客户端名称) {
+  var 复制成功 = function () {
+    显示提示(客户端名称 + " " + 翻译值20207.subscriptionCopied, 'success');
+  };
+  var 传统复制 = function () {
+    var 文本框 = document.createElement('textarea');
+    文本框.value = 订阅网址;
+    文本框.setAttribute('readonly', '');
+    文本框.style.position = 'fixed';
+    文本框.style.opacity = '0';
+    document.body.appendChild(文本框);
+    文本框.select();
+    try { document.execCommand('copy'); 复制成功(); } finally { 文本框.remove(); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(订阅网址).then(复制成功).catch(传统复制);
+  } else {
+    传统复制();
+  }
+}
 function 生成客户端链接(客户端类型, 客户端名称) {
   var 当前网址20192 = window.location.href;
   var 订阅网址20191 = window.CFNEW.subUrl;
@@ -2570,31 +2590,17 @@ function 生成客户端链接(客户端类型, 客户端名称) {
     网址值20190.style.overflowX = "auto";
     网址值20190.style.maxWidth = "100%";
     网址值20190.style.boxSizing = "border-box";
+    复制订阅地址(最终网址, 显示名称);
     if (客户端名称 === 'V2RAY') {
-      navigator.clipboard.writeText(最终网址).then(function () {
-        显示提示(显示名称 + " " + 翻译值20207.subscriptionCopied, 'success');
-      });
     } else if (客户端名称 === 'Shadowrocket') {
       方案网址 = '${解码64('c2hhZG93cm9ja2V0Oi8vYWRkLw==')}' + encodeURIComponent(最终网址);
-      尝试打开应用(方案网址, function () {
-        navigator.clipboard.writeText(最终网址).then(function () {
-          显示提示(显示名称 + " " + 翻译值20207.subscriptionCopied, 'success');
-        });
-      });
+      尝试打开应用(方案网址);
     } else if (客户端名称 === 'V2RAYNG') {
       方案网址 = 'v2rayng://install-config/?url=' + encodeURIComponent(最终网址);
-      尝试打开应用(方案网址, function () {
-        navigator.clipboard.writeText(最终网址).then(function () {
-          显示提示(显示名称 + " " + 翻译值20207.subscriptionCopied, 'success');
-        });
-      });
+      尝试打开应用(方案网址);
     } else if (客户端名称 === 'NEKORAY') {
       方案网址 = '${解码64('bmVrb3JheTovL2luc3RhbGwtY29uZmlnP3VybD0=')}' + encodeURIComponent(最终网址);
-      尝试打开应用(方案网址, function () {
-        navigator.clipboard.writeText(最终网址).then(function () {
-          显示提示(显示名称 + " " + 翻译值20207.subscriptionCopied, 'success');
-        });
-      });
+      尝试打开应用(方案网址);
     }
   } else {
     // 统一走内部格式转换
@@ -2611,6 +2617,7 @@ function 生成客户端链接(客户端类型, 客户端名称) {
     网址值20190.style.overflowX = "auto";
     网址值20190.style.maxWidth = "100%";
     网址值20190.style.boxSizing = "border-box";
+    复制订阅地址(最终网址, 显示名称);
     if (客户端类型 === 'vg') {
       方案网址 = '${解码64('Y2xhc2g6Ly9pbnN0YWxsLWNvbmZpZz91cmw9')}' + encodeURIComponent(最终网址);
     } else if (客户端类型 === atob('Y2xhc2g=')) {
@@ -2636,15 +2643,7 @@ function 生成客户端链接(客户端类型, 客户端名称) {
       显示名称 = 'QUANTUMULT X';
     }
     if (方案网址) {
-      尝试打开应用(方案网址, function () {
-        navigator.clipboard.writeText(最终网址).then(function () {
-          显示提示(显示名称 + " " + 翻译值20207.subscriptionCopied, 'success');
-        });
-      });
-    } else {
-      navigator.clipboard.writeText(最终网址).then(function () {
-        显示提示(显示名称 + " " + 翻译值20207.subscriptionCopied, 'success');
-      });
+      尝试打开应用(方案网址);
     }
   }
 }
