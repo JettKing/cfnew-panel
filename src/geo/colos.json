@@ -1,0 +1,462 @@
+{
+  "version": "2026-08-19",
+  "source": "https://github.com/byJoey/cfnew-ipdb",
+  "license": "MIT",
+  "colos": {
+    "FRA": {
+      "cc": "DE",
+      "city": "法兰克福",
+      "country": "德国"
+    },
+    "IAD": {
+      "cc": "US",
+      "city": "阿什本",
+      "country": "美国"
+    },
+    "LHR": {
+      "cc": "GB",
+      "city": "伦敦",
+      "country": "英国"
+    },
+    "ORD": {
+      "cc": "US",
+      "city": "芝加哥",
+      "country": "美国"
+    },
+    "AMS": {
+      "cc": "NL",
+      "city": "阿姆斯特丹",
+      "country": "荷兰"
+    },
+    "DFW": {
+      "cc": "US",
+      "city": "达拉斯",
+      "country": "美国"
+    },
+    "CDG": {
+      "cc": "FR",
+      "city": "巴黎",
+      "country": "法国"
+    },
+    "EWR": {
+      "cc": "US",
+      "city": "纽瓦克",
+      "country": "美国"
+    },
+    "ATL": {
+      "cc": "US",
+      "city": "亚特兰大",
+      "country": "美国"
+    },
+    "BOM": {
+      "cc": "IN",
+      "city": "孟买",
+      "country": "印度"
+    },
+    "HKG": {
+      "cc": "HK",
+      "city": "香港",
+      "country": "中国香港"
+    },
+    "NRT": {
+      "cc": "JP",
+      "city": "东京",
+      "country": "日本"
+    },
+    "LAX": {
+      "cc": "US",
+      "city": "洛杉矶",
+      "country": "美国"
+    },
+    "SJC": {
+      "cc": "US",
+      "city": "圣何塞",
+      "country": "美国"
+    },
+    "SEA": {
+      "cc": "US",
+      "city": "西雅图",
+      "country": "美国"
+    },
+    "WAW": {
+      "cc": "PL",
+      "city": "华沙",
+      "country": "波兰"
+    },
+    "MIA": {
+      "cc": "US",
+      "city": "迈阿密",
+      "country": "美国"
+    },
+    "MAD": {
+      "cc": "ES",
+      "city": "马德里",
+      "country": "西班牙"
+    },
+    "MRS": {
+      "cc": "FR",
+      "city": "马赛",
+      "country": "法国"
+    },
+    "GIG": {
+      "cc": "BR",
+      "city": "里约热内卢",
+      "country": "巴西"
+    },
+    "MXP": {
+      "cc": "IT",
+      "city": "米兰",
+      "country": "意大利"
+    },
+    "DEL": {
+      "cc": "IN",
+      "city": "新德里",
+      "country": "印度"
+    },
+    "YYZ": {
+      "cc": "CA",
+      "city": "多伦多",
+      "country": "加拿大"
+    },
+    "ARN": {
+      "cc": "SE",
+      "city": "斯德哥尔摩",
+      "country": "瑞典"
+    },
+    "BOS": {
+      "cc": "US",
+      "city": "波士顿",
+      "country": "美国"
+    },
+    "DUB": {
+      "cc": "IE",
+      "city": "都柏林",
+      "country": "爱尔兰"
+    },
+    "KIX": {
+      "cc": "JP",
+      "city": "大阪",
+      "country": "日本"
+    },
+    "MAN": {
+      "cc": "GB",
+      "city": "曼彻斯特",
+      "country": "英国"
+    },
+    "CGK": {
+      "cc": "ID",
+      "city": "雅加达",
+      "country": "印度尼西亚"
+    },
+    "IST": {
+      "cc": "TR",
+      "city": "伊斯坦布尔",
+      "country": "土耳其"
+    },
+    "CMH": {
+      "cc": "US",
+      "city": "哥伦布",
+      "country": "美国"
+    },
+    "TPE": {
+      "cc": "TW",
+      "city": "台北",
+      "country": "中国台湾"
+    },
+    "PDX": {
+      "cc": "US",
+      "city": "波特兰",
+      "country": "美国"
+    },
+    "DEN": {
+      "cc": "US",
+      "city": "丹佛",
+      "country": "美国"
+    },
+    "ICN": {
+      "cc": "KR",
+      "city": "首尔",
+      "country": "韩国"
+    },
+    "SYD": {
+      "cc": "AU",
+      "city": "悉尼",
+      "country": "澳大利亚"
+    },
+    "HEL": {
+      "cc": "FI",
+      "city": "赫尔辛基",
+      "country": "芬兰"
+    },
+    "VIE": {
+      "cc": "AT",
+      "city": "维也纳",
+      "country": "奥地利"
+    },
+    "CPH": {
+      "cc": "DK",
+      "city": "哥本哈根",
+      "country": "丹麦"
+    },
+    "DME": {
+      "cc": "RU",
+      "city": "莫斯科",
+      "country": "俄罗斯"
+    },
+    "MEL": {
+      "cc": "AU",
+      "city": "墨尔本",
+      "country": "澳大利亚"
+    },
+    "GRU": {
+      "cc": "BR",
+      "city": "圣保罗",
+      "country": "巴西"
+    },
+    "ZRH": {
+      "cc": "CH",
+      "city": "苏黎世",
+      "country": "瑞士"
+    },
+    "OTP": {
+      "cc": "RO",
+      "city": "布加勒斯特",
+      "country": "罗马尼亚"
+    },
+    "DUS": {
+      "cc": "DE",
+      "city": "杜塞尔多夫",
+      "country": "德国"
+    },
+    "YVR": {
+      "cc": "CA",
+      "city": "温哥华",
+      "country": "加拿大"
+    },
+    "LIS": {
+      "cc": "PT",
+      "city": "里斯本",
+      "country": "葡萄牙"
+    },
+    "TXL": {
+      "cc": "DE",
+      "city": "柏林",
+      "country": "德国"
+    },
+    "YUL": {
+      "cc": "CA",
+      "city": "蒙特利尔",
+      "country": "加拿大"
+    },
+    "HAM": {
+      "cc": "DE",
+      "city": "汉堡",
+      "country": "德国"
+    },
+    "PRG": {
+      "cc": "CZ",
+      "city": "布拉格",
+      "country": "捷克"
+    },
+    "MUC": {
+      "cc": "DE",
+      "city": "慕尼黑",
+      "country": "德国"
+    },
+    "IAH": {
+      "cc": "US",
+      "city": "休斯顿",
+      "country": "美国"
+    },
+    "OSL": {
+      "cc": "NO",
+      "city": "奥斯陆",
+      "country": "挪威"
+    },
+    "MCI": {
+      "cc": "US",
+      "city": "堪萨斯城",
+      "country": "美国"
+    },
+    "BRU": {
+      "cc": "BE",
+      "city": "布鲁塞尔",
+      "country": "比利时"
+    },
+    "MSP": {
+      "cc": "US",
+      "city": "明尼阿波利斯",
+      "country": "美国"
+    },
+    "BOG": {
+      "cc": "CO",
+      "city": "波哥大",
+      "country": "哥伦比亚"
+    },
+    "KUL": {
+      "cc": "MY",
+      "city": "吉隆坡",
+      "country": "马来西亚"
+    },
+    "ATH": {
+      "cc": "GR",
+      "city": "雅典",
+      "country": "希腊"
+    },
+    "SIN": {
+      "cc": "SG",
+      "city": "新加坡",
+      "country": "新加坡"
+    },
+    "AKL": {
+      "cc": "NZ",
+      "city": "奥克兰",
+      "country": "新西兰"
+    },
+    "PHX": {
+      "cc": "US",
+      "city": "凤凰城",
+      "country": "美国"
+    },
+    "BNE": {
+      "cc": "AU",
+      "city": "布里斯班",
+      "country": "澳大利亚"
+    },
+    "SOF": {
+      "cc": "BG",
+      "city": "索非亚",
+      "country": "保加利亚"
+    },
+    "DTW": {
+      "cc": "US",
+      "city": "底特律",
+      "country": "美国"
+    },
+    "PER": {
+      "cc": "AU",
+      "city": "珀斯",
+      "country": "澳大利亚"
+    },
+    "YYC": {
+      "cc": "CA",
+      "city": "卡尔加里",
+      "country": "加拿大"
+    },
+    "STL": {
+      "cc": "US",
+      "city": "圣路易斯",
+      "country": "美国"
+    },
+    "FCO": {
+      "cc": "IT",
+      "city": "罗马",
+      "country": "意大利"
+    },
+    "MNL": {
+      "cc": "PH",
+      "city": "马尼拉",
+      "country": "菲律宾"
+    },
+    "FOR": {
+      "cc": "BR",
+      "city": "福塔莱萨",
+      "country": "巴西"
+    },
+    "OMA": {
+      "cc": "US",
+      "city": "奥马哈",
+      "country": "美国"
+    },
+    "FUK": {
+      "cc": "JP",
+      "city": "福冈",
+      "country": "日本"
+    },
+    "ADL": {
+      "cc": "AU",
+      "city": "阿德莱德",
+      "country": "澳大利亚"
+    },
+    "CPT": {
+      "cc": "ZA",
+      "city": "开普敦",
+      "country": "南非"
+    },
+    "BCN": {
+      "cc": "ES",
+      "city": "巴塞罗那",
+      "country": "西班牙"
+    },
+    "LYS": {
+      "cc": "FR",
+      "city": "里昂",
+      "country": "法国"
+    },
+    "DUR": {
+      "cc": "ZA",
+      "city": "德班",
+      "country": "南非"
+    },
+    "JHB": {
+      "cc": "MY",
+      "city": "新山",
+      "country": "马来西亚"
+    },
+    "LED": {
+      "cc": "RU",
+      "city": "圣彼得堡",
+      "country": "俄罗斯"
+    },
+    "BOD": {
+      "cc": "FR",
+      "city": "波尔多",
+      "country": "法国"
+    },
+    "CWB": {
+      "cc": "BR",
+      "city": "库里提巴",
+      "country": "巴西"
+    },
+    "OKA": {
+      "cc": "JP",
+      "city": "那霸",
+      "country": "日本"
+    },
+    "WLG": {
+      "cc": "NZ",
+      "city": "惠灵顿",
+      "country": "新西兰"
+    },
+    "JNB": {
+      "cc": "ZA",
+      "city": "约翰内斯堡",
+      "country": "南非"
+    },
+    "POA": {
+      "cc": "BR",
+      "city": "阿雷格里港",
+      "country": "巴西"
+    },
+    "CHC": {
+      "cc": "NZ",
+      "city": "基督城",
+      "country": "新西兰"
+    },
+    "CBR": {
+      "cc": "AU",
+      "city": "堪培拉",
+      "country": "澳大利亚"
+    },
+    "YXE": {
+      "cc": "CA",
+      "city": "萨斯卡通",
+      "country": "加拿大"
+    },
+    "AUS-VET": {
+      "cc": "US",
+      "city": "奥斯汀",
+      "country": "美国"
+    }
+  }
+}

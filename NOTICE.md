@@ -14,5 +14,34 @@
 - 在线优选资源：[bestcfipas](https://t.me/bestcfipas)
 - 分流规则：[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
 - 界面参照 [Vercel Geist](https://vercel.com/geist) 设计系统，样式用 [Tailwind CSS](https://tailwindcss.com) 编译
+- Cloudflare 机房国家数据：[byJoey/cfnew-ipdb](https://github.com/byJoey/cfnew-ipdb)，MIT 许可，版权 (c) 2026 Joey；生成文件为 src/geo/colos.json，许可全文见 src/geo/colos.LICENSE
 
 测试夹具 test/core-fixture.mjs 来自 CFnew 的 core-only 分支，仅用于隔离测试，不会在面板中运行或部署到 Vercel。
+
+## cfnew-ipdb 许可
+
+src/geo/colos.json 由 [byJoey/cfnew-ipdb](https://github.com/byJoey/cfnew-ipdb) 的 index.json 生成，遵循以下 MIT 许可：
+
+```text
+MIT License
+
+Copyright (c) 2026 Joey
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

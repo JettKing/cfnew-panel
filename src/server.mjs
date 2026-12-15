@@ -7,6 +7,8 @@ import { pathToFileURL } from 'node:url';
 import { createSubscriptionEngine } from './engine.mjs';
 import { loadPreferredCatalog, rankedPreferredResponse } from './preferred-sources.mjs';
 import { isPublicAddress, fetchPreferredList, probePreferred } from './preferred.mjs';
+import { COLO_COUNTRIES, coloInfo } from './geo.mjs';
+import { lookupRegisteredCountries } from './rdap.mjs';
 import { PANEL_VERSION, coreRelease } from './release.mjs';
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -19,6 +21,18 @@ const fonts = { '/fonts/geist.woff2': await readFile(new URL('./geist.woff2', im
 const rulesLicense = await readFile(new URL('./singbox-rules.NOTICE.md', import.meta.url), 'utf8') + '\n' + await readFile(new URL('./singbox-rules.LICENSE', import.meta.url), 'utf8');
 const safeJson = value => JSON.stringify(value).replaceAll('<', '\\u003c');
 const preferredAuth = new Map();
+
+function cookieValue(request, name) {
+  for (const part of (request.headers.get('Cookie') || '').split(';')) {
+    const index = part.indexOf('=');
+    if (index > 0 && part.slice(0, index).trim() === name) return part.slice(index + 1).trim();
+  }
+  return '';
+}
+
+function enabledValue(value) {
+  return ['yes', 'true', '1', 'on'].includes(String(value == null ? '' : value).trim().toLowerCase());
+}
 
 async function authorizePreferred(workerBase, uuid) {
   workerBase = selectWorker(workerBase);
@@ -151,6 +165,8 @@ async function handleWorkerApi(request, workerBase, access, suffix) {
 
 export async function handlePanel(request) {
   const url = new URL(request.url);
+  const 双国家参数 = url.searchParams.get('dc');
+  const 双国家识别 = 双国家参数 !== null ? enabledValue(双国家参数) : enabledValue(cookieValue(request, 'cfnew-dc'));
   if (url.pathname.startsWith('/worker-api/')) {
     const match = url.pathname.match(/^\/worker-api\/([^/]+)\/([0-9a-f-]+)(\/.*)$/i);
     if (!match || !uuidPattern.test(match[2])) return Response.json({ success: false, message: '接口地址无效' }, { status: 400 });
@@ -163,7 +179,7 @@ export async function handlePanel(request) {
     const match = url.pathname.match(/^\/(.+)(\/api\/config|\/api\/preferred-ips|\/region|\/test-api)\/?$/);
     if (match) return handleWorkerApi(request, boundWorker, match[1], match[2]);
   }
-  if (['/api/preferred/probe', '/api/preferred/list'].includes(url.pathname)) {
+  if (['/api/preferred/probe', '/api/preferred/list', '/api/preferred/dual-country'].includes(url.pathname)) {
     if (request.method !== 'POST') return Response.json({ message: '只支持 POST' }, { status: 405 });
     try {
       const data = await request.json();
@@ -171,6 +187,38 @@ export async function handlePanel(request) {
       const uuid = normalizeAccess(data.uuid);
       await authorizePreferred(workerBase, uuid);
       if (url.pathname.endsWith('/list')) return new Response(await fetchPreferredList(data.url, request.signal), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      if (url.pathname.endsWith('/dual-country')) {
+        const items = Array.isArray(data.items) ? data.items.slice(0, 100) : [];
+        const 查询 = [];
+        for (const item of items) {
+          const address = String(item?.address || '').trim().replace(/^\[|\]$/g, '');
+          if (!isIP(address) || !isPublicAddress(address)) continue;
+          const colo = String(item?.colo || '').trim().toUpperCase();
+          查询.push({ index: Number.isInteger(item?.index) ? item.index : 查询.length, address, colo: /^[A-Z]{3}$/.test(colo) ? colo : '' });
+        }
+        if (!查询.length) return Response.json({ success: false, message: '请提供要识别的公网 IP' }, { status: 400 });
+        const 注册结果 = await lookupRegisteredCountries(查询.map(项 => 项.address), { concurrency: 8, timeout: 4000 });
+        const 注册映射 = new Map(注册结果.map(项 => [项.address, 项]));
+        const results = 查询.map(项 => {
+          const 注册 = 注册映射.get(项.address) || {};
+          const 广播 = coloInfo(项.colo);
+          return {
+            index: 项.index,
+            address: 项.address,
+            registered: 注册.registered || '',
+            registeredName: 注册.registeredName || '',
+            registeredFlag: 注册.registeredFlag || '',
+            broadcast: 广播?.cc || '',
+            broadcastName: 广播?.name || '',
+            broadcastFlag: 广播?.flag || '',
+            native: 注册.registered && 广播?.cc ? 注册.registered === 广播.cc : null,
+            registry: 注册.registry || '',
+            network: 注册.network || '',
+            error: 注册.error || ''
+          };
+        });
+        return Response.json({ success: true, results });
+      }
       return Response.json(await probePreferred(workerBase, data.address, data.port, request.signal));
     } catch (error) {
       return Response.json({ success: false, message: error.message, latency: -1 }, { status: error.status || 400 });
@@ -198,14 +246,16 @@ export async function handlePanel(request) {
     const access = normalizeAccess(legacy ? url.searchParams.get('uuid') : pathname.slice(1, subscription ? -4 : undefined));
     const config = await loadWorkerConfig(workerBase, access);
     const uuid = config.uuid;
-    const engine = createSubscriptionEngine(config, uuid, { catalog: loadPreferredCatalog });
+    const engine = createSubscriptionEngine(config, uuid, { catalog: loadPreferredCatalog, dualCountry: 双国家识别 });
     // 节点生成用 Worker 主机，不能误用面板主机作为 SNI/Host。
     const workerUrl = new URL(workerBase + '/' + uuid + '/sub');
     workerUrl.searchParams.set('target', url.searchParams.get('target') || targetForAgent(request.headers.get('User-Agent')));
+    if (双国家识别) workerUrl.searchParams.set('dc', 'yes');
     if (subscription) return await engine.subscribe(new Request(workerUrl, { headers: request.headers }));
     const rendered = await engine.render(new Request(workerBase + '/' + uuid, { headers: request.headers }));
     const subParams = new URLSearchParams({ host: workerBase, uuid });
-    const context = { host: workerBase, uuid, apiBase: boundWorker ? '/' + uuid : '/worker-api/' + Buffer.from(workerBase).toString('base64url') + '/' + uuid, subPath: boundWorker ? '/' + uuid + '/sub' : '/sub?' + subParams, ...(boundWorker ? { panelPath: '/' + uuid } : {}), config, release: coreRelease(config) };
+    if (双国家识别) subParams.set('dc', 'yes');
+    const context = { host: workerBase, uuid, apiBase: boundWorker ? '/' + uuid : '/worker-api/' + Buffer.from(workerBase).toString('base64url') + '/' + uuid, subPath: boundWorker ? '/' + uuid + '/sub' + (双国家识别 ? '?dc=yes' : '') : '/sub?' + subParams, ...(boundWorker ? { panelPath: '/' + uuid } : {}), config, release: coreRelease(config), dualCountry: 双国家识别, coloCountries: COLO_COUNTRIES };
     const boot = '<script>window.CFNEW=' + safeJson(context) + ';window.CFNEW.subUrl=location.origin+window.CFNEW.subPath;' + bridge + '</script>';
     let html = await rendered.text();
     html = html.replace('<head>', '<head>' + boot + theme);

@@ -90,12 +90,13 @@ export async function probePreferred(workerBase, address, port, signal) {
   const url = new URL((tlsPorts.has(numericPort) ? 'https://' : 'http://') + worker.hostname + ':' + numericPort + '/');
   const started = performance.now();
   let response;
+  let 连接地址 = '';
   // 域名含双栈记录时允许正常的地址族回退；每一个实际连接地址都经过公网检查。
   for (const pinned of addresses.slice(0, 4)) {
-    try { response = await readPublic(url, { address: pinned, signal, limit: 4096 }); break; }
+    try { response = await readPublic(url, { address: pinned, signal, limit: 4096 }); 连接地址 = pinned.address; break; }
     catch (error) { if (signal?.aborted || pinned === addresses.slice(0, 4).at(-1)) throw error; }
   }
-  if (!response || response.status !== 200 || response.body.trim() !== 'hello') return { success: false, latency: -1, colo: '', error: '该地址未连接到精简内核' };
+  if (!response || response.status !== 200 || response.body.trim() !== 'hello') return { success: false, latency: -1, colo: '', address: 连接地址, error: '该地址未连接到精简内核' };
   const colo = String(response.headers['cf-ray'] || '').split('-').at(-1);
-  return { success: true, latency: Math.max(1, Math.round(performance.now() - started)), colo: /^[A-Z]{3}$/.test(colo) ? colo : '', vantage: 'server' };
+  return { success: true, latency: Math.max(1, Math.round(performance.now() - started)), colo: /^[A-Z]{3}$/.test(colo) ? colo : '', address: 连接地址, vantage: 'server' };
 }
