@@ -295,8 +295,8 @@
     .cp-header-row { @apply h-14; }
     .cp-host, .cp-slash { @apply hidden; }
     .cp-tabs { overflow: hidden; }
-    .cp-tabs-inner { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; -webkit-overflow-scrolling: touch; }
-    .cp-tabs a { flex: 0 0 auto; }
+    .cp-tabs-inner { max-width: 100%; justify-content: center; gap: 0; overflow: hidden; padding-inline: 0; }
+    .cp-tabs a { flex: 1 1 0; justify-content: center; min-width: 0; padding-inline: 2px; font-size: 14px; }
     .card, #configContent form > div, .cp-cpu-setting { @apply p-4; }
     #configContent form > div > small:last-child, #freeCpuHint { @apply -mx-4 mt-4 -mb-4 px-4; }
     .header { @apply py-7; }
