@@ -90,6 +90,12 @@ test('独立页面的订阅和 API 地址分离，脚本无语法错误', async 
   const engine = createSubscriptionEngine(fixture, uuid);
   const html = await (await engine.render(new Request('https://worker.example/' + uuid))).text();
   assert.ok(html.includes('window.CFNEW.subUrl') && html.includes('window.CFNEW.apiBase'));
+  assert.ok(html.includes('stash://install-config?url='));
+  assert.ok(html.includes('sing-box://import-remote-profile?url='));
+  assert.ok(html.includes('loon://import?sub='));
+  assert.ok(html.includes('v2rayng://install-config/?url='));
+  assert.ok(html.includes('quantumult-x:///add-resource?remote-resource='));
+  assert.ok(!html.includes('quantumult-x://install-config?url='));
   for (const [, script] of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) new Function(script);
 });
 

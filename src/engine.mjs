@@ -2582,7 +2582,7 @@ function 生成客户端链接(客户端类型, 客户端名称) {
         });
       });
     } else if (客户端名称 === 'V2RAYNG') {
-      方案网址 = '${解码64('djJyYXluZzovL2luc3RhbGw/dXJsPQ==')}' + encodeURIComponent(最终网址);
+      方案网址 = 'v2rayng://install-config/?url=' + encodeURIComponent(最终网址);
       尝试打开应用(方案网址, function () {
         navigator.clipboard.writeText(最终网址).then(function () {
           显示提示(显示名称 + " " + 翻译值20207.subscriptionCopied, 'success');
@@ -2615,7 +2615,7 @@ function 生成客户端链接(客户端类型, 客户端名称) {
       方案网址 = '${解码64('Y2xhc2g6Ly9pbnN0YWxsLWNvbmZpZz91cmw9')}' + encodeURIComponent(最终网址);
     } else if (客户端类型 === atob('Y2xhc2g=')) {
       if (客户端名称 === 'STASH') {
-        方案网址 = '${解码64('c3Rhc2g6Ly9pbnN0YWxsP3VybD0=')}' + encodeURIComponent(最终网址);
+        方案网址 = 'stash://install-config?url=' + encodeURIComponent(最终网址);
         显示名称 = 'STASH';
       } else {
         方案网址 = '${解码64('Y2xhc2g6Ly9pbnN0YWxsLWNvbmZpZz91cmw9')}' + encodeURIComponent(最终网址);
@@ -2625,10 +2625,10 @@ function 生成客户端链接(客户端类型, 客户端名称) {
       方案网址 = '${解码64('c3VyZ2U6Ly8vaW5zdGFsbC1jb25maWc/dXJsPQ==')}' + encodeURIComponent(最终网址);
       显示名称 = 'SURGE';
     } else if (客户端类型 === atob('c2luZ2JveA==')) {
-      方案网址 = '${解码64('c2luZy1ib3g6Ly9pbnN0YWxsLWNvbmZpZz91cmw9')}' + encodeURIComponent(最终网址);
+      方案网址 = 'sing-box://import-remote-profile?url=' + encodeURIComponent(最终网址);
       显示名称 = 'SING-BOX';
     } else if (客户端类型 === atob('bG9vbg==')) {
-      方案网址 = '${解码64('bG9vbjovL2luc3RhbGw/dXJsPQ==')}' + encodeURIComponent(最终网址);
+      方案网址 = 'loon://import?sub=' + encodeURIComponent(最终网址);
       显示名称 = 'LOON';
     } else if (客户端类型 === atob('cXVhbng=')) {
       var 量子资源 = JSON.stringify({ server_remote: [最终网址] });
