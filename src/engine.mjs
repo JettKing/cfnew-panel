@@ -2599,6 +2599,10 @@ function 生成客户端链接(客户端类型, 客户端名称) {
   } else {
     // 统一走内部格式转换
     最终网址 = 订阅网址20191 + (订阅网址20191.includes('?') ? '&' : '?') + "target=" + 客户端类型;
+    if (客户端类型 === atob('cXVhbng=')) {
+      // Quantumult X 的 add-resource 接收远程资源 JSON，不能直接传旧的 install-config?url。
+      最终网址 = 订阅网址20191 + (订阅网址20191.includes('?') ? '&' : '?') + 'target=base64';
+    }
     var 网址值20190 = document.getElementById("clientSubscriptionUrl");
     网址值20190.textContent = 最终网址;
     网址值20190.style.display = "block";
@@ -2627,7 +2631,8 @@ function 生成客户端链接(客户端类型, 客户端名称) {
       方案网址 = '${解码64('bG9vbjovL2luc3RhbGw/dXJsPQ==')}' + encodeURIComponent(最终网址);
       显示名称 = 'LOON';
     } else if (客户端类型 === atob('cXVhbng=')) {
-      方案网址 = '${解码64('cXVhbnR1bXVsdC14Oi8vaW5zdGFsbC1jb25maWc/dXJsPQ==')}' + encodeURIComponent(最终网址);
+      var 量子资源 = JSON.stringify({ server_remote: [最终网址] });
+      方案网址 = 'quantumult-x:///add-resource?remote-resource=' + encodeURIComponent(量子资源);
       显示名称 = 'QUANTUMULT X';
     }
     if (方案网址) {
