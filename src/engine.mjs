@@ -1922,7 +1922,6 @@ async function 处理订阅值(请求241, 用户240 = null) {
                 <a href="#configCard">${是否值236 ? 'پیکربندی' : '基础配置'}</a>
                 <a href="#secPreferred">${是否值236 ? 'IP ترجیحی' : '优选地址'}</a>
                 <a href="#secAdvanced">${是否值236 ? 'پیشرفته' : '高级控制'}</a>
-                <a href="#secDualCountry">${是否值236 ? 'تشخیص دو کشور' : '双国家识别'}</a>
             </div>
         </nav>
         <div class="cp-shell" id="top">
@@ -2308,6 +2307,20 @@ async function 处理订阅值(请求241, 用户240 = null) {
                                 <small>${翻译值.preferredControlHint}</small>
                         </div>
                     </form>
+                    <div class="card" id="secDualCountry">
+                            <h2 class="card-title">${是否值236 ? 'تشخیص دو کشور' : '双国家识别'}</h2>
+                            <p class="card-desc">${是否值236 ? 'کشور ورودی از محل IP ترجیحی و کشور خروجی از ProxyIP خوانده می‌شود.' : '入口看优选 IP 所在机房，落地看 ProxyIP 出口；只影响节点名称，不改变连接方式。'}</p>
+                        <div class="panel-box" id="dualCountryStatus">
+                                <div>${是否值236 ? 'کشور ورودی: ' : '入口国家：'}${双国家摘要.入口文本}</div>
+                                <div>${是否值236 ? 'کشور خروجی: ' : '落地国家：'}${双国家摘要.落地文本}</div>
+                                <div>${是否值236 ? 'نتیجه: ' : '识别结论：'}${双国家摘要.结论}</div>
+                        </div>
+                        <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer;">
+                            <input type="checkbox" id="dualCountryToggle" ${启用双国家识别 ? 'checked' : ''} onchange="切换双国家识别(this.checked)">
+                            <span>${是否值236 ? 'نمایش پرچم در نام گره‌ها' : '在订阅节点名前显示国旗（如 🇭🇰→🇯🇵）'}</span>
+                        </label>
+                        <small style="display: block; margin-top: 6px; color: var(--muted);">${是否值236 ? 'فقط برای این مرورگر؛ در پیکربندی Worker ذخیره نمی‌شود.' : '开启后订阅链接会带 dc=yes，仅当前浏览器生效，不写入 Worker 配置。备注末尾写 [HK] 可手动标注国家。'}</small>
+                    </div>
                     <div class="panel-box" id="currentConfig">
                             ${翻译值.loading}
                     </div>
@@ -2318,21 +2331,6 @@ async function 处理订阅值(请求241, 用户240 = null) {
                 </div>
                 <div id="statusMessage" style="display: none;"></div>
             </div>
-            <div class="card" id="secDualCountry">
-                    <h2 class="card-title">${是否值236 ? 'تشخیص دو کشور' : '双国家识别'}</h2>
-                    <p class="card-desc">${是否值236 ? 'کشور ورودی از محل IP ترجیحی و کشور خروجی از ProxyIP خوانده می‌شود.' : '入口看优选 IP 所在机房，落地看 ProxyIP 出口；只影响节点名称，不改变连接方式。'}</p>
-                <div class="panel-box" id="dualCountryStatus">
-                        <div>${是否值236 ? 'کشور ورودی: ' : '入口国家：'}${双国家摘要.入口文本}</div>
-                        <div>${是否值236 ? 'کشور خروجی: ' : '落地国家：'}${双国家摘要.落地文本}</div>
-                        <div>${是否值236 ? 'نتیجه: ' : '识别结论：'}${双国家摘要.结论}</div>
-                </div>
-                <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer;">
-                    <input type="checkbox" id="dualCountryToggle" ${启用双国家识别 ? 'checked' : ''} onchange="切换双国家识别(this.checked)">
-                    <span>${是否值236 ? 'نمایش پرچم در نام گره‌ها' : '在订阅节点名前显示国旗（如 🇭🇰→🇯🇵）'}</span>
-                </label>
-                <small style="display: block; margin-top: 6px; color: var(--muted);">${是否值236 ? 'فقط برای این مرورگر؛ در پیکربندی Worker ذخیره نمی‌شود.' : '开启后订阅链接会带 dc=yes，仅当前浏览器生效，不写入 Worker 配置。备注末尾写 [HK] 可手动标注国家。'}</small>
-            </div>
-            
             <div class="card" id="secLinks">
                     <h2 class="card-title">${翻译值.relatedLinks}</h2>
                 <div>
