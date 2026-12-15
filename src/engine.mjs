@@ -2,6 +2,7 @@
 import { isIP } from 'node:net';
 import { buildSingboxConfig, normalizeNodeNames } from './singbox.mjs';
 import { bundledCatalog, formatPreferredSelection, parsePreferredSelection, preferredLimits, selectPreferredIps, uniquePreferredLinks } from './preferred-sources.mjs';
+import { coloCountry, dualCountryPrefix, formatCountry, normalizeCountry, splitCountrySuffix } from './geo.mjs';
 export function createSubscriptionEngine(config, uuid, options = {}) {
 const catalog = options.catalog || (() => bundledCatalog);
 const 基础64文本解码器 = new TextDecoder();
@@ -36,6 +37,12 @@ let 启用地区匹配 = true;
 let 当前工作器地区 = '';
 
 let 手动工作器地区 = '';
+
+let 启用双国家识别 = options.dualCountry === true;
+
+let 当前落地国家 = '';
+
+let 当前落地说明 = '';
 
 let 优选地址源 = '';
 
@@ -329,21 +336,24 @@ function 处理值节点别名部分(值785, 回退 = 'Node') {
   return 文本784 || 回退;
 }
 
-function 获取值节点别名基础(项目783) {
+function 获取值节点别名基础(项目783, 双国家识别 = 启用双国家识别) {
   const 主机782 = 规范化节点主机(项目783?.ip || 项目783?.domain || '');
+  const 入口国家781 = normalizeCountry(项目783?.country) || coloCountry(项目783?.colo);
+  const 双国家前缀780 = 双国家识别 ? dualCountryPrefix(入口国家781, 当前落地国家) : '';
   if (主机782 && 主机782.includes(':') && /^[0-9a-fA-F:.]+$/.test(主机782)) {
-    return 处理值节点别名部分(项目783?.isp || 项目783?.name || '', 'IPv6优选');
+    return 双国家前缀780 + 处理值节点别名部分(项目783?.isp || 项目783?.name || '', 'IPv6优选');
   }
-  if (主机782 && !是否有效地址(主机782)) return '优选域名';
-  const 本地值781 = 处理值节点别名部分(项目783?.isp || 项目783?.name || '', 'IPv4优选');
-  const 机房780 = 处理值节点别名部分(项目783?.colo || '', '');
-  return 机房780 ? `${本地值781}-${机房780}` : 本地值781;
+  if (主机782 && !是否有效地址(主机782)) return 双国家前缀780 + '优选域名';
+  const 本地值779 = 处理值节点别名部分(项目783?.isp || 项目783?.name || '', 'IPv4优选');
+  const 机房778 = 处理值节点别名部分(项目783?.colo || '', '');
+  const 组合基础779 = 机房778 ? `${本地值779}-${机房778}` : 本地值779;
+  return 双国家前缀780 + 组合基础779;
 }
 
-function 创建值节点命名器(跳过编号779 = false) {
+function 创建值节点命名器(跳过编号779 = false, 双国家识别 = 启用双国家识别) {
   const 计数器组 = {};
   return 项目778 => {
-    const 基础 = 获取值节点别名基础(项目778);
+    const 基础 = 获取值节点别名基础(项目778, 双国家识别);
     if (跳过编号779) return 基础;
     计数器组[基础] = (计数器组[基础] || 0) + 1;
     return `${基础}-${String(计数器组[基础]).padStart(2, '0')}`;
@@ -1081,6 +1091,7 @@ async function 处理订阅请求(请求507, 用户506, 网址505 = null) {
   let 最终链接列表 = [];
   const 工作器域名504 = 网址505.hostname;
   const 目标503 = 网址505.searchParams.get('target') || 'base64';
+  const 双国家识别503 = 网址505.searchParams.has('dc') ? 是否开启值(网址505.searchParams.get('dc')) : 启用双国家识别;
   const 家宽目标 = ['vg', 'jk', 解码64('amlha3Vhbg==')].includes(目标503.toLowerCase());
   if (家宽目标 && !启用家宽链式) {
     return new Response('家宽链式没开。去配置管理勾上「开启家宽链式」，或者加环境变量 jk=yes。', {
@@ -1088,7 +1099,7 @@ async function 处理订阅请求(请求507, 用户506, 网址505 = null) {
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
     });
   }
-  const 别名命名器502 = 创建值节点命名器(false);
+  const 别名命名器502 = 创建值节点命名器(false, 双国家识别503);
 
   // 如果启用了ECH，使用自定义值
   let 加密客户端问候配置501 = null;
@@ -1153,7 +1164,8 @@ async function 处理订阅请求(请求507, 用户506, 网址505 = null) {
       const 自定义域名列表 = 自定义优选域名列表.map(丁值492 => ({
         ip: 丁值492.domain,
         port: 丁值492.port,
-        isp: 丁值492.name || 丁值492.domain
+        isp: 丁值492.name || 丁值492.domain,
+        country: 丁值492.country
       }));
       await 添加节点列表来源列表(自定义域名列表);
     }
@@ -1476,6 +1488,62 @@ function 解析代理配置(地址249) {
     socksPort: 代理端口,
     kind: 代理种类
   };
+}
+
+function 计算双国家摘要() {
+  const 优选 = parsePreferredSelection(优选地址源, preferredLimits);
+  const 计数 = new Map();
+  let 未知数 = 0;
+  const 记录 = 国家 => {
+    const 码 = normalizeCountry(国家);
+    if (!码) { 未知数++; return; }
+    计数.set(码, (计数.get(码) || 0) + 1);
+  };
+  if (禁用优选) {
+    // 优选被关闭时不显示入口国家。
+  } else if (自定义优选地址列表.length || 自定义优选域名列表.length) {
+    自定义优选地址列表.forEach(项 => 记录(项.country || coloCountry(项.colo)));
+    自定义优选域名列表.forEach(项 => 记录(项.country || coloCountry(项.colo)));
+  } else {
+    if (启用优选域名) {
+      const 域名列表 = 优选.domain ? (bundledCatalog.domains || []).slice(0, Number(优选.domain)) : 直连域名列表;
+      域名列表.forEach(() => 记录(''));
+    }
+    if (启用优选地址 && (优选.ip || !优选.urls)) {
+      selectPreferredIps(bundledCatalog, 优选.ip, 键值配置).forEach(项 => 记录(coloCountry(项.colo)));
+    }
+  }
+  const 入口列表 = [...计数.entries()].sort((左, 右) => 右[1] - 左[1]);
+  let 入口文本;
+  if (入口列表.length) {
+    入口文本 = 入口列表.map(([码, 数量]) => formatCountry(码) + ' ×' + 数量).join(' · ');
+    if (未知数) 入口文本 += ' · 待识别 ×' + 未知数;
+  } else {
+    入口文本 = 未知数 ? '待识别（' + 未知数 + ' 个未标注）' : '无优选节点';
+  }
+  const 落地码 = 当前落地国家;
+  let 落地文本;
+  if (落地码) {
+    落地文本 = formatCountry(落地码) + (当前落地说明 ? '（' + 当前落地说明 + '）' : '');
+  } else if (当前工作器地区 === 'CF' || !当前工作器地区) {
+    落地文本 = '官方直连（无固定落地）';
+  } else {
+    落地文本 = '待识别 · ' + 当前落地说明;
+  }
+  const 入口国 = 计数.size === 1 ? 入口列表[0][0] : '';
+  let 结论;
+  if (计数.size > 1) {
+    结论 = 落地码 ? '混合入口 → ' + formatCountry(落地码) : '混合入口，落地未指定';
+  } else if (落地码 && 入口国) {
+    结论 = 入口国 === 落地码 ? '同国直连' : '跨国链路';
+  } else if (落地码) {
+    结论 = '入口待识别';
+  } else if (入口国) {
+    结论 = 当前工作器地区 === 'CUSTOM' ? '落地待识别' : '落地未指定';
+  } else {
+    结论 = '待识别';
+  }
+  return { 入口文本, 落地文本, 结论, 已知数: 计数.size, 未知数 };
 }
 
 async function 处理订阅值(请求241, 用户240 = null) {
@@ -1822,6 +1890,7 @@ async function 处理订阅值(请求241, 用户240 = null) {
     }
   };
   const 翻译值 = 本地值235[是否值236 ? 'fa' : 'zh'];
+  const 双国家摘要 = 计算双国家摘要();
   const 值页面 = `<!DOCTYPE html>
     <html lang="${语言值}" dir="${是否值236 ? 'rtl' : 'ltr'}">
     <head>
@@ -1850,6 +1919,7 @@ async function 处理订阅值(请求241, 用户240 = null) {
             <div class="cp-tabs-inner">
                 <a href="#secClients">${是否值236 ? 'لینک اشتراک' : '订阅链接'}</a>
                 <a href="#secStatus">${是否值236 ? 'وضعیت' : '运行状态'}</a>
+                <a href="#secDualCountry">${是否值236 ? 'دو کشور' : '双国家'}</a>
                 <a href="#configCard">${是否值236 ? 'پیکربندی' : '基础配置'}</a>
                 <a href="#secPreferred">${是否值236 ? 'IP ترجیحی' : '优选地址'}</a>
                 <a href="#secAdvanced">${是否值236 ? 'پیشرفته' : '高级控制'}</a>
@@ -1891,6 +1961,20 @@ async function 处理订阅值(请求241, 用户240 = null) {
                         <div id="regionMatch">${翻译值.regionMatch}${翻译值.checking}</div>
                         <div id="selectionLogic">${翻译值.selectionLogic}${翻译值.selectionLogicText}</div>
                 </div>
+            </div>
+            <div class="card" id="secDualCountry">
+                    <h2 class="card-title">${是否值236 ? 'تشخیص دو کشور' : '双国家识别'}</h2>
+                    <p class="card-desc">${是否值236 ? 'کشور ورودی از محل IP ترجیحی و کشور خروجی از ProxyIP خوانده می‌شود.' : '入口看优选 IP 所在机房，落地看 ProxyIP 出口；只影响节点名称，不改变连接方式。'}</p>
+                <div class="panel-box" id="dualCountryStatus">
+                        <div>${是否值236 ? 'کشور ورودی: ' : '入口国家：'}${双国家摘要.入口文本}</div>
+                        <div>${是否值236 ? 'کشور خروجی: ' : '落地国家：'}${双国家摘要.落地文本}</div>
+                        <div>${是否值236 ? 'نتیجه: ' : '识别结论：'}${双国家摘要.结论}</div>
+                </div>
+                <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer;">
+                    <input type="checkbox" id="dualCountryToggle" ${启用双国家识别 ? 'checked' : ''} onchange="切换双国家识别(this.checked)">
+                    <span>${是否值236 ? 'نمایش پرچم در نام گره‌ها' : '在订阅节点名前显示国旗（如 🇭🇰→🇯🇵）'}</span>
+                </label>
+                <small style="display: block; margin-top: 6px; color: var(--muted);">${是否值236 ? 'فقط برای این مرورگر؛ در پیکربندی Worker ذخیره نمی‌شود.' : '开启后订阅链接会带 dc=yes，仅当前浏览器生效，不写入 Worker 配置。备注末尾写 [HK] 可手动标注国家。'}</small>
             </div>
             <div class="card" id="configCard" style="display: none;">
                     <h2 class="card-title">${翻译值.configManagement}</h2>
@@ -2097,6 +2181,7 @@ async function 处理订阅值(请求241, 用户240 = null) {
                                     </div>
                                     <div id="cityCheckboxesContainer" style="display: flex; flex-wrap: wrap; gap: 8px; max-height: 80px; overflow-y: auto;"></div>
                                 </div>
+                                <div id="dualCountrySummary" style="display: none; margin: 8px 0; font-size: 12px; color: var(--muted);"></div>
                                 <div class="panel-box" id="latencyResultsList"></div>
                                 <div style="display: flex; gap: 10px;">
                                     <button class="btn btn-primary" type="button" id="overwriteSelectedToYx" style="flex: 1;">${是否值236 ? '覆盖添加' : '覆盖添加'}</button>
@@ -2323,6 +2408,15 @@ function 切换语言(语言) {
   document.cookie = 'preferredLanguage=' + 语言 + '; path=/; expires=' + 过期日期20206.toUTCString() + '; SameSite=Lax';
   // 刷新页面，不使用URL参数
   window.location.reload();
+}
+
+function 切换双国家识别(开启) {
+  const 过期日期 = new Date();
+  过期日期.setFullYear(过期日期.getFullYear() + 1);
+  document.cookie = 'cfnew-dc=' + (开启 ? 'yes' : 'no') + '; path=/; expires=' + 过期日期.toUTCString() + '; SameSite=Lax';
+  const 当前网址 = new URL(window.location.href);
+  当前网址.searchParams.delete('dc');
+  window.location.href = 当前网址.toString();
 }
 
 // 页面加载时检查 localStorage 和 Cookie，并清理URL参数
@@ -3519,6 +3613,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const 测试状态 = document.getElementById('latencyTestStatus');
   const 测试结果列表值 = document.getElementById('latencyTestResults');
   const 结果列表列表 = document.getElementById('latencyResultsList');
+  const 双国家统计值 = document.getElementById('dualCountrySummary');
   const 覆盖已选值 = document.getElementById('overwriteSelectedToYx');
   const 追加已选值 = document.getElementById('appendSelectedToYx');
   const 选择值值 = document.getElementById('selectAllResults');
@@ -3694,6 +3789,10 @@ document.addEventListener('DOMContentLoaded', function () {
       测试结果列表值.style.display = 'block';
       结果列表列表.innerHTML = '';
       测试结果列表 = [];
+      if (双国家统计值) {
+        双国家统计值.style.display = 'none';
+        双国家统计值.textContent = '';
+      }
       if (城市筛选值) {
         城市筛选值.style.display = 'none';
       }
@@ -3750,6 +3849,10 @@ document.addEventListener('DOMContentLoaded', function () {
         const 机房名称20041 = 结果20046.colo ? 获取机房名称(结果20046.colo) : '';
         const 机房显示 = 机房名称20041 ? ' <span style="color: var(--muted);">[' + 机房名称20041 + ']</span>' : '';
         本地值20042.innerHTML = '<span style="color: var(--accent);">' + 结果20046.host + ':' + 结果20046.port + '</span>' + 机房显示 + ' <span style="color: var(--text-2);">' + 结果20046.latency + 'ms</span>';
+        const 双国家行 = document.createElement('div');
+        双国家行.dataset.dualIndex = 索引20045;
+        双国家行.style.cssText = 'display: none; margin-top: 3px; font-family: sans-serif; font-size: 11px; color: var(--muted);';
+        本地值20042.appendChild(双国家行);
         结果项目.appendChild(复选框20043);
         结果项目.appendChild(本地值20042);
         结果列表列表.appendChild(结果项目);
@@ -3769,6 +3872,42 @@ document.addEventListener('DOMContentLoaded', function () {
         结果20038.nodeName = 结果20038.success && 结果20038.colo ? 节点名称 || 'CF-' + 结果20038.colo : 节点名称 || 主机20040;
         return 结果20038;
       }
+      async function 识别双国家(结果列表) {
+        const 项目 = [];
+        结果列表.forEach((结果, 索引) => {
+          if (结果 && 结果.success && 结果.address && 结果.colo) {
+            项目.push({ index: 索引, address: 结果.address, colo: 结果.colo });
+          }
+        });
+        if (!项目.length) return;
+        try {
+          const 响应 = await 请求优选操作('dual-country', { items: 项目 });
+          const 数据 = await 响应.json();
+          if (!响应.ok || !数据.success || !Array.isArray(数据.results)) return;
+          let 原生数 = 0, 广播数 = 0, 未知数 = 0;
+          数据.results.forEach(结果 => {
+            const 目标 = 结果列表[结果.index];
+            if (!目标) return;
+            目标.broadcast = 结果.broadcast || '';
+            目标.registered = 结果.registered || '';
+            const 行 = 结果列表列表.querySelector('[data-dual-index="' + 结果.index + '"]');
+            if (!行) return;
+            const 注册 = 结果.registered ? '注册 ' + (结果.registeredFlag || '') + ' ' + (结果.registeredName || 结果.registered) : '注册国未知';
+            const 广播文本 = 结果.broadcast ? '广播 ' + (结果.broadcastFlag || '') + ' ' + (结果.broadcastName || 结果.broadcast) : '广播国未知';
+            const 类型 = 结果.native === true ? '原生 IP' : 结果.native === false ? '广播 IP' : '待判定';
+            const 颜色 = 结果.native === true ? 'var(--ok)' : 结果.native === false ? 'var(--danger)' : 'var(--muted)';
+            行.innerHTML = 注册 + ' · ' + 广播文本 + ' · <span style="color:' + 颜色 + '">' + 类型 + '</span>';
+            行.style.display = 'block';
+            if (结果.native === true) 原生数++;
+            else if (结果.native === false) 广播数++;
+            else 未知数++;
+          });
+          if (双国家统计值) {
+            双国家统计值.textContent = '双国家识别：原生 ' + 原生数 + ' · 广播 ' + 广播数 + ' · 未知 ' + 未知数;
+            双国家统计值.style.display = 'block';
+          }
+        } catch (错误) {}
+      }
       for (let 索引值20037 = 0; 索引值20037 < 本地值20054; 索引值20037 += 线程数) {
         if (测试值控制器.signal.aborted) break;
         const 本地值20036 = 本地值20058.slice(索引值20037, Math.min(索引值20037 + 线程数, 本地值20054));
@@ -3784,6 +3923,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       }
       测试状态.textContent = '${是否值236 ? 'تست کامل شد' : '测试完成'}: ' + 本地值20055 + '/' + 本地值20054;
+      识别双国家(测试结果列表);
       开始测试值.style.display = 'inline-block';
       值测试值.style.display = 'none';
 
@@ -3826,7 +3966,8 @@ document.addEventListener('DOMContentLoaded', function () {
       const 索引20026 = parseInt(本地值20027.dataset.index);
       const 结果20025 = 测试结果列表[索引20026];
       if (结果20025 && 结果20025.success) {
-        const 机房名称 = 结果20025.customNodeName || (结果20025.colo ? 获取机房名称(结果20025.colo) : 结果20025.nodeName);
+        const 广播国家 = 结果20025.broadcast || (结果20025.colo && ((window.CFNEW && window.CFNEW.coloCountries) || {})[结果20025.colo]) || '';
+        const 机房名称 = 附加国家标注(结果20025.customNodeName || (结果20025.colo ? 获取机房名称(结果20025.colo) : 结果20025.nodeName), 广播国家);
         const 安全主机 = 结果20025.host.includes(':') && !结果20025.host.startsWith('[') ? '[' + 结果20025.host + ']' : 结果20025.host;
         const 项目字符串 = 安全主机 + ':' + 结果20025.port + '#' + 机房名称;
         已选项目列表20028.push(项目字符串);
@@ -4183,6 +4324,11 @@ document.addEventListener('DOMContentLoaded', function () {
   };
   function 获取机房名称(机房20018) {
     return 机房映射[机房20018] || 机房20018;
+  }
+  function 附加国家标注(名称, 国家码) {
+    const 码 = String(国家码 || '').trim().toUpperCase();
+    const 清理 = String(名称 || '').replace(/\s*\[[A-Za-z]{2}\]\s*$/, '').trim();
+    return /^[A-Z]{2}$/.test(码) && 码 !== 'XX' ? 清理 + ' [' + 码 + ']' : 清理;
   }
 
   // 城市筛选相关函数
@@ -4555,7 +4701,30 @@ function 更新配置值() {
   仅走代理 = 降级控制值 === 'only';
   自定义路径 = 有效配置.d || '';
   优选地址源 = 有效配置.yxURL || '';
-  回退地址 = 有效配置.p ? 有效配置.p.trim() : '';
+  const 回退配置值 = 有效配置.p ? 有效配置.p.trim() : '';
+  const 回退标注 = splitCountrySuffix(回退配置值);
+  回退地址 = 回退标注.name;
+  当前落地国家 = '';
+  当前落地说明 = '';
+  if (手动地区 && 手动地区.trim()) {
+    const 地区码 = normalizeCountry(手动地区);
+    if (地区码 && 地区码 !== 'CF') {
+      当前落地国家 = 地区码;
+      当前落地说明 = 'wk 指定';
+    } else {
+      当前落地说明 = 地区码 === 'CF' ? '官方直连' : 'wk 指定';
+    }
+  }
+  if (!当前落地国家 && 回退标注.country) {
+    当前落地国家 = 回退标注.country;
+    当前落地说明 = 'p 标注';
+  }
+  if (!当前落地国家 && !当前落地说明 && 回退地址) {
+    当前落地说明 = '自定义 ProxyIP（未标注国家）';
+  }
+  if (!当前落地国家 && !当前落地说明) {
+    当前落地说明 = '官方直连';
+  }
   代理5配置 = 有效配置.s || '';
   if (代理5配置) {
     try {
@@ -4590,6 +4759,8 @@ function 更新自定义优选来源值() {
           address: 地址23,
           port: 端口22
         } = 解析地址值端口(地址部分25);
+        const 节点标注 = splitCountrySuffix(节点名称26);
+        节点名称26 = 节点标注.name;
         if (!节点名称26) {
           节点名称26 = '自定义优选-' + 地址23 + (端口22 ? ':' + 端口22 : '');
         }
@@ -4597,13 +4768,15 @@ function 更新自定义优选来源值() {
           自定义优选地址列表.push({
             ip: 地址23,
             port: 端口22,
-            isp: 节点名称26
+            isp: 节点名称26,
+            country: 节点标注.country
           });
         } else {
           自定义优选域名列表.push({
             domain: 地址23,
             port: 端口22,
-            name: 节点名称26
+            name: 节点名称26,
+            country: 节点标注.country
           });
         }
       });
