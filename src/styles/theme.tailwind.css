@@ -294,11 +294,15 @@
     .cp-header-row, .cp-shell { @apply px-4; }
     .cp-header-row { @apply h-14; }
     .cp-host, .cp-slash { @apply hidden; }
+    .cp-tabs { overflow: hidden; }
+    .cp-tabs-inner { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; -webkit-overflow-scrolling: touch; }
+    .cp-tabs a { flex: 0 0 auto; }
     .card, #configContent form > div, .cp-cpu-setting { @apply p-4; }
     #configContent form > div > small:last-child, #freeCpuHint { @apply -mx-4 mt-4 -mb-4 px-4; }
     .header { @apply py-7; }
     .title { @apply text-[26px]; }
-    .cp-action-bar { @apply bottom-3 w-[calc(100vw-1.5rem)] px-3; }
+    .cp-shell { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
+    .cp-action-bar { bottom: max(0.75rem, env(safe-area-inset-bottom)); width: calc(100vw - 1.5rem); padding-inline: 0.75rem; }
     .cp-action-bar::before { display: none; }
     .cp-fab-save { @apply flex-1 justify-center; }
   }
