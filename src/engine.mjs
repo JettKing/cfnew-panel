@@ -1903,7 +1903,7 @@ async function 处理订阅值(请求241, 用户240 = null) {
     <body class="cp-console">
         <header class="cp-header">
             <div class="cp-header-row">
-                <a class="cp-brand" href="#top"><svg class="cp-mark" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.5" fill="#1d1d1f" stroke="#3a3a3c" stroke-width="1.5"/><path d="M15 22l11 10-11 10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 16.5v31" stroke="#2997ff" stroke-width="6" stroke-linecap="round"/><path d="M40 22l11 10-11 10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CFnew</span></a>
+                <a class="cp-brand" href="#" onclick="window.location.reload(); return false;" aria-label="刷新页面"><svg class="cp-mark" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><rect x=".75" y=".75" width="62.5" height="62.5" rx="14.5" fill="#1d1d1f" stroke="#3a3a3c" stroke-width="1.5"/><path d="M15 22l11 10-11 10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 16.5v31" stroke="#2997ff" stroke-width="6" stroke-linecap="round"/><path d="M40 22l11 10-11 10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CFnew</span></a>
                 <span class="cp-slash" aria-hidden="true">/</span>
                 <span id="cpWorkerHost" class="cp-host" title="Worker"></span>
                 <div class="cp-header-meta">
